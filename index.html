@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vista de menús OpenGD77 · RT3S</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, Segoe UI, sans-serif; background: #101923; color: #e7eef6; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 26px; }
+    main { width: min(100%, 1100px); }
+    h1 { font-size: clamp(1.45rem, 3vw, 2rem); margin: 0 0 7px; }
+    .intro { color: #aebdcb; margin: 0 0 23px; line-height: 1.5; }
+    .layout { display: grid; grid-template-columns: minmax(0, 580px) minmax(230px, 1fr); gap: 20px; align-items: start; }
+    .radio { background: linear-gradient(145deg, #34424a, #1d272e); border: 2px solid #576771; border-radius: 27px; padding: 22px 24px 24px; box-shadow: 0 18px 45px #0008, inset 0 2px 3px #ffffff18; }
+    .brand { display: flex; justify-content: space-between; letter-spacing: .13em; color: #d3dcdf; font-size: 12px; font-weight: 700; margin-bottom: 12px; }
+    .bezel { background: #070b0d; padding: 13px; border-radius: 10px; border: 3px solid #65747c; box-shadow: inset 0 3px 8px #000; }
+    canvas { display: block; width: 100%; aspect-ratio: 160 / 128; image-rendering: pixelated; background: white; cursor: pointer; }
+    .keys { display: flex; justify-content: center; gap: 12px; align-items: center; margin: 21px auto 0; flex-wrap: wrap; }
+    .keys.secondary { margin-top: 12px; gap: 8px; }
+    .keys.secondary .key { min-height: 34px; min-width: 77px; font-size: .79rem; }
+    button, select { font: inherit; }
+    .key { min-width: 62px; min-height: 43px; padding: 8px 13px; border-radius: 9px; border: 1px solid #85919a; color: #fff; background: linear-gradient(#48555f, #252f36); font-weight: 700; cursor: pointer; box-shadow: 0 3px 0 #111b20; }
+    .key:active { transform: translateY(2px); box-shadow: 0 1px 0 #111b20; }
+    .key.green { border-color: #5da783; color: #c4f6da; }
+    .key.red { border-color: #bf767b; color: #ffd3d6; }
+    .key.active { border-color: #f2c65d; color: #ffdd7d; background: #5b492d; }
+    .radio-top { display: flex; justify-content: space-between; gap: 14px; align-items: end; margin-bottom: 12px; }
+    .top-control { flex: 1; min-width: 0; }
+    .top-control > span, .volume-label { display: block; margin: 0 0 6px; color: #d3dcdf; font-size: .78rem; font-weight: 700; }
+    .selector-buttons { display: flex; gap: 7px; }
+    .selector-buttons .key { flex: 1; min-width: 0; }
+    .volume-controls { display: flex; gap: 9px; align-items: center; }
+    .volume-controls .key { min-width: 78px; }
+    .volume-controls input[type="range"] { min-width: 0; padding: 0; accent-color: #72bce9; cursor: pointer; }
+    .volume-controls output { min-width: 38px; text-align: right; font-size: .8rem; font-variant-numeric: tabular-nums; }
+    .side-screen { display: grid; grid-template-columns: 63px minmax(0, 1fr); gap: 10px; align-items: center; }
+    .side-keys { display: grid; gap: 8px; }
+    .side-keys .key { min-width: 0; padding: 8px 4px; }
+    .keypad { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; max-width: 390px; margin: 18px auto 0; }
+    .keypad .key { min-width: 0; }
+    .keypad .wide-key { grid-column: span 2; }
+    .modifier-status { min-height: 22px; margin: 12px 0 0; text-align: center; color: #ffdd7d; font-size: .82rem; }
+    .key-tip { text-align: center; }
+    .help-trigger { margin-left: auto; width: 42px; min-width: 42px; min-height: 38px; border-radius: 50%; font-size: 1.1rem; }
+    .help-dialog { width: min(96vw, 720px); max-height: 92vh; padding: 18px; border: 1px solid #627887; border-radius: 12px; background: #17232c; color: #fff; }
+    .help-dialog::backdrop { background: #000b; }
+    .help-dialog header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 10px; }
+    .help-dialog h2 { margin: 0; font-size: 1.2rem; }
+    .help-dialog h3 { margin: 15px 0 5px; font-size: .95rem; }
+    .help-dialog ul { margin: 0; padding-left: 22px; line-height: 1.65; }
+    .panel { background: #1b2833; border: 1px solid #334656; border-radius: 14px; padding: 19px; }
+    .panel h2 { font-size: 1rem; margin: 0 0 14px; }
+    .source-picker { padding: 12px; margin-bottom: 15px; border: 1px solid #415b6c; border-radius: 9px; background: #14222d; }
+    .source-picker h3 { margin: 0 0 7px; font-size: .92rem; }
+    .source-picker p { margin: 7px 0; color: #bdcbd7; font-size: .8rem; line-height: 1.45; }
+    .source-picker code { color: #d7edff; overflow-wrap: anywhere; }
+    .source-picker label { margin-top: 10px; }
+    .source-picker .key { width: 100%; margin-top: 8px; }
+    .source-picker .key:disabled { opacity: .6; cursor: wait; }
+    .source-picker .source-error { color: #ffb8bd; }
+    label { display: block; color: #aebdcb; font-size: .88rem; margin: 16px 0 7px; }
+    select { display: block; width: 100%; padding: 9px 10px; border: 1px solid #526779; border-radius: 7px; background: #101923; color: #e7eef6; }
+    input { display: block; width: 100%; padding: 8px 9px; border: 1px solid #526779; border-radius: 7px; background: #101923; color: #e7eef6; font: inherit; }
+    textarea { display: block; width: 100%; min-height: 72px; padding: 8px 9px; border: 1px solid #526779; border-radius: 7px; background: #101923; color: #e7eef6; font: inherit; resize: vertical; }
+    details { margin-top: 13px; border-top: 1px solid #334656; padding-top: 11px; }
+    summary { cursor: pointer; color: #c9dce9; font-size: .88rem; font-weight: 600; }
+    .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; }
+    .field-grid label { margin-top: 11px; }
+    .field-grid .wide { grid-column: 1 / -1; }
+    .editor-actions { display: flex; gap: 8px; margin-top: 12px; }
+    .editor-actions button { flex: 1; min-height: 34px; min-width: 0; font-size: .8rem; }
+    .mini { font-size: .78rem; color: #9fb3c1; line-height: 1.4; margin: 10px 0 0; }
+    .path { padding: 9px 0; min-height: 60px; line-height: 1.45; overflow-wrap: anywhere; }
+    .muted { color: #aebdcb; font-size: .88rem; line-height: 1.55; }
+    .divider { height: 1px; background: #334656; margin: 16px 0; }
+    .help { margin: 0; padding-left: 20px; color: #bdcbd7; line-height: 1.7; font-size: .91rem; }
+    .export { margin-top: 16px; width: 100%; background: #294d66; border-color: #5e9fca; }
+    @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } body { padding: 16px; } .radio { padding: 14px; } }
+    @media (max-width: 500px) { .radio-top { flex-wrap: wrap; } .top-control { flex-basis: 100%; } }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Vista de menús OpenGD77 · RT3S <small>v0.1.0</small></h1>
+  <p class="intro">Pantallas del MDUV380/RT3S (160 × 128) con datos simulados editables. Las fuentes y los textos salen del proyecto.</p>
+  <div class="layout">
+    <div class="radio">
+      <div class="brand"><span>RT3S</span><span>OpenGD77</span><button class="key help-trigger" id="show-help" title="Ver guía de botones" aria-label="Ver guía de botones">?</button></div>
+      <div class="radio-top">
+        <div class="top-control"><span>Selector</span><div class="selector-buttons"><button class="key" data-key="selector-prev" title="Girar el selector hacia atrás" aria-label="Selector hacia atrás">↶</button><button class="key" data-key="selector-next" title="Girar el selector hacia delante" aria-label="Selector hacia delante">↷</button></div></div>
+        <div class="top-control"><label class="volume-label" for="volume-level">Volumen</label><div class="volume-controls"><button class="key" data-key="power" title="Encender o apagar el equipo" aria-label="Encender o apagar el equipo">⏻</button><input id="volume-level" type="range" min="0" max="100" step="1" value="50" autocomplete="off" aria-label="Nivel de volumen"><output id="volume-value" for="volume-level">50%</output></div></div>
+      </div>
+      <div class="side-screen">
+        <div class="side-keys"><button class="key" data-key="sk1">SK1</button><button class="key" data-key="ptt">PTT</button><button class="key" data-key="sk2">SK2</button></div>
+        <div class="bezel"><canvas id="screen" width="160" height="128" aria-label="Pantalla de menús del equipo"></canvas></div>
+      </div>
+      <div class="keypad" aria-label="Teclado RT3S">
+        <button class="key green" data-key="green" title="Menú o confirmar">VERDE ☎</button><button class="key" data-key="up">▲</button><button class="key" data-key="down">▼</button><button class="key red" data-key="red" title="Volver o alternar Canal/VFO">ROJO ☎</button>
+        <button class="key" data-key="1">1</button><button class="key" data-key="2">2</button><button class="key" data-key="3">3</button><button class="key" data-key="star">*</button>
+        <button class="key" data-key="4">4</button><button class="key" data-key="5">5</button><button class="key" data-key="6">6</button><button class="key" data-key="0">0</button>
+        <button class="key" data-key="7">7</button><button class="key" data-key="8">8</button><button class="key" data-key="9">9</button><button class="key" data-key="hash">#</button>
+        <button class="key wide-key" data-key="left">◀</button><button class="key wide-key" data-key="right">▶</button>
+      </div>
+      <div class="keys secondary"><button class="key" id="hold-key" title="Aplica una pulsación larga a la siguiente tecla">Mantener siguiente tecla</button><button class="key" data-action="home">CANAL</button><button class="key" data-action="vfo">VFO</button><button class="key" data-action="sweep">BARRIDO</button></div>
+      <p class="modifier-status" id="modifier-status" aria-live="polite"></p>
+      <p class="mini key-tip">SK1, SK2 y PTT quedan preparados para la siguiente tecla. Usa «Mantener» antes de una pulsación larga.</p>
+    </div>
+    <aside class="panel">
+      <h2>Pantallas y datos</h2>
+      <section class="source-picker" aria-labelledby="source-title">
+        <h3 id="source-title">Código fuente a simular</h3>
+        <p>1. Si usas el paquete portable, abre <code>OpenGD77-RT3S-UI.exe</code>. Con el código fuente, ejecuta <code>py -3 serve.py</code> y abre <code>http://127.0.0.1:8765/</code>.</p>
+        <p>2. Indica la raíz de la versión del firmware que contiene <code>MDUV380_firmware\application</code>, o la propia carpeta <code>MDUV380_firmware\application</code>. Pulsa «Cargar versión».</p>
+        <p>Se comparan textos, fuentes y listas extraídas del código; la vista no ejecuta el firmware.</p>
+        <form id="source-form"><label for="source-path">Ruta de la carpeta del código fuente</label><input id="source-path" type="text" placeholder="C:\ruta\al\repositorio" autocomplete="off" spellcheck="false"><button class="key" id="load-source" type="submit">Cargar versión</button></form>
+        <p id="source-status" role="status" aria-live="polite">Usando el data.js actual. Inicia el servidor local para cambiar de versión.</p>
+      </section>
+      <div class="path" id="path"></div>
+      <div class="muted" id="status"></div>
+      <label for="screen-choice">Ir a una pantalla</label>
+      <select id="screen-choice"></select>
+      <div id="data-editor"></div>
+      <label for="language">Idioma de la vista</label>
+      <select id="language"><option value="spanish">Español</option><option value="english">English</option></select>
+      <label for="theme">Tema de la vista</label>
+      <select id="theme"><option value="day">Día</option><option value="night">Noche</option></select>
+      <div class="divider"></div>
+      <ul class="help">
+        <li>↶/↷ gira el selector en ambos sentidos; con SK2 cambia de zona.</li>
+        <li>⏻ enciende o apaga el equipo y la barra ajusta el volumen simulado.</li>
+        <li>En Canal, ↑/↓ cambia la memoria.</li>
+        <li>VERDE abre el menú; ROJO vuelve o cambia entre Canal y VFO.</li>
+        <li>Combina SK1, SK2 o PTT con la siguiente tecla. «Mantener» simula una pulsación larga.</li>
+        <li>←/→ cambia valores de muestra en Ajustes.</li>
+        <li>Los datos editados se ven al instante.</li>
+      </ul>
+      <button class="key export" id="save">Guardar captura PNG</button>
+    </aside>
+  </div>
+</main>
+<dialog class="help-dialog" id="help-dialog" aria-labelledby="help-title">
+  <header><h2 id="help-title">Guía de controles del simulador</h2><button class="key" id="close-help" aria-label="Cerrar ayuda">Cerrar ×</button></header>
+  <h3>Navegación</h3>
+  <ul><li>↶ y ↷ giran el selector para cambiar de canal, ajustar la frecuencia o recorrer menús.</li><li>VERDE abre o confirma; ROJO vuelve. Las flechas ↑ y ↓ recorren canales y menús.</li><li>⏻ enciende o apaga el equipo. La barra ajusta el volumen simulado.</li></ul>
+  <h3>Combinaciones</h3>
+  <ul><li>Pulsa SK1 o SK2 y después otra tecla para simular la combinación.</li><li>SK1 + VERDE abre el menú rápido. SK2 + VERDE muestra detalles del canal.</li><li>SK2 + ↶ o ↷ cambia de zona. SK2 + * cambia el modo de muestra.</li><li>«Mantener siguiente tecla» aplica una pulsación larga a la siguiente tecla.</li></ul>
+  <p class="mini">Esta guía describe el comportamiento del simulador; las funciones de radio no transmiten.</p>
+</dialog>
+<script src="data.js"></script>
+<script src="simulator.js"></script>
+<script>
+  if (location.protocol === 'http:') {
+    let version = null;
+    setInterval(async () => {
+      try {
+        const response = await fetch('/__version', { cache: 'no-store' });
+        const latest = (await response.json()).version;
+        if (version !== null && version !== latest) location.reload();
+        version = latest;
+      } catch (_) { /* server may have stopped */ }
+    }, 1000);
+  }
+</script>
+</body>
+</html>
